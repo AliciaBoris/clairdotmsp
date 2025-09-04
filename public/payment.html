@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>School Payment</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f8f8f8; padding:20px; }
+    .container { max-width:450px; margin:50px auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+    h2 { text-align:center; color:#630318; }
+    .info { margin:15px 0; font-size:14px; }
+    button { width:100%; padding:10px; border:none; border-radius:6px; background:#006400; color:#fff; font-size:16px; cursor:pointer; }
+    button:hover { background:#004d00; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="paymentTitle">Make Payment</h2>
+    <div class="info">
+      <p><strong>School:</strong> <span id="schoolName">—</span></p>
+      <p><strong>Email:</strong> <span id="schoolEmail">—</span></p>
+      <p><strong>Payment Type:</strong> <span id="paymentType">—</span></p>
+      <p><strong>Amount:</strong> ₦<span id="amount">—</span></p>
+    </div>
+    <button id="payBtn">Pay with Paystack</button>
+  </div>
+
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script>
+    const API_BASE = "http://localhost:5500";
+    const schoolId = localStorage.getItem('schoolId');
+    const schoolName = localStorage.getItem('schoolName');
+    const schoolEmail = localStorage.getItem('schoolEmail');
+
+    // Get type (subscription or sms) from query params
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get('type') || 'subscription';
+
+    // Set defaults
+    let amount = 0;
+    if (type === 'sms') {
+      amount = 2000; // e.g., ₦2000 for SMS top-up (adjust as needed)
+      document.getElementById('paymentTitle').textContent = "Buy SMS Units";
+    } else {
+      amount = 5000; // e.g., ₦5000 for subscription renewal
+      document.getElementById('paymentTitle').textContent = "Renew Subscription";
+    }
+
+    // Update UI
+    document.getElementById('schoolName').textContent = schoolName || 'Unknown School';
+    document.getElementById('schoolEmail').textContent = schoolEmail || '—';
+    document.getElementById('paymentType').textContent = type.toUpperCase();
+    document.getElementById('amount').textContent = amount.toLocaleString();
+
+    // Paystack payment handler
+    document.getElementById('payBtn').addEventListener('click', () => {
+      var handler = PaystackPop.setup({
+        key: 'pk_test_xxxxxxxxxxxx', // 🔑 replace with your public key
+        email: schoolEmail,
+        amount: amount * 100, // in kobo
+        currency: 'NGN',
+        metadata: {
+          custom_fields: [
+            { display_name: "School ID", variable_name: "school_id", value: schoolId },
+            { display_name: "Payment Type", variable_name: "payment_type", value: type }
+          ]
+        },
+        callback: function(response){
+          alert('Payment successful! Reference: ' + response.reference);
+
+          // Notify backend
+          fetch(`${API_BASE}/schools/${schoolId}/payment`, {
+            method: 'POST',
+            headers: { 'Content-Type':'application/json' },
+            body: JSON.stringify({ reference: response.reference, type })
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              if (type === 'sms') {
+                alert('SMS units credited!');
+              } else {
+                alert('Subscription renewed!');
+              }
+              window.location.href = "school-dashboard.html";
+            } else {
+              alert('Payment verified but DB update failed.');
+            }
+          })
+          .catch(err => {
+            console.error("Payment save error:", err);
+            alert('Payment processed, but server update failed.');
+          });
+        },
+        onClose: function(){
+          alert('Transaction was not completed.');
+        }
+      });
+      handler.openIframe();
+    });
+  </script>
+</body>
+</html>

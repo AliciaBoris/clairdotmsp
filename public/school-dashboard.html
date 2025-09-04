@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>School Dashboard</title>
+  <style>
+  :root{
+    --fuchsia: rgb(138,1,92);
+    --sea: rgb(5,122,56);
+    --muted:#f5f5f5;
+  }
+  body{font-family:Arial,Helvetica,sans-serif;margin:0;background:var(--muted);color:#222}
+  header{background: linear-gradient(to right, #112719, #01743a);color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0}
+  header .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  button.primary{background:var(--sea);color:#fff;border:0;padding:8px 12px;border-radius:6px;cursor:pointer}
+  button.primary:hover{background:var(--fuchsia);color:#fff;border:0;padding:8px 12px;border-radius:6px;cursor:pointer}
+  button.secondary{background:var(--fuchsia);color:#770454;border:0;padding:8px 12px;border-radius:6px;cursor:pointer}
+  button:hover{background:var(--fuchsia);color:#fff;border:0;padding:8px 10px;border-radius:6px;cursor:pointer}
+  button.warn{background:#d32f2f;color:#4e4646;border:0;padding:8px 12px;border-radius:6px;cursor:pointer}
+  
+  /* MAIN LAYOUT */
+  main{
+    padding:18px;
+    max-width:1000px;
+    margin:18px auto;
+    display:grid;
+    grid-template-columns:360px 1fr;
+    gap:18px;
+  }
+  .card{
+    background:#fff;
+    padding:16px;
+    border-radius:8px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.06);
+    width:100%;
+    box-sizing:border-box;
+  }
+  .card h2{margin:0 0 12px;font-size:18px;color:var(--fuchsia)}
+  .card p{margin:0 0 12px;font-size:14px;color:#222}
+  label{display:block;margin:8px 0 4px;font-size:13px}
+  input{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box}
+  select{width:30%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box}
+  .subscription-info p{margin:0 0 12px;font-size:18px;color:var(--fuchsia)}
+  
+  /* TABLE */
+  .students-table{width:100%;border-collapse:collapse;margin-top:10px;}
+  .students-table th{background:var(--fuchsia);color:#fff;padding:8px;text-align:left}
+  .students-table td{padding:8px;border-bottom:1.5px solid #b4b2b2}
+  .table-wrap{width:100%;overflow-x:auto} 
+  
+  .muted{color:#292c1c;font-size:13px}
+  .small{font-size:13px}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .danger{background:#ff6b6b;color:#fff;border:0;padding:6px 8px;border-radius:6px;cursor:pointer}
+  .ok{background:var(--sea);color:#fff;border:0;padding:6px 8px;border-radius:6px;cursor:pointer}
+  .topline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+  .actions button{
+  padding:6px 12px;
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+  font-size:14px;
+  color:#fff;
+  margin-right:6px;
+  transition:background .15s ease, transform .05s ease;
+}
+.actions button:first-child{ background:#00572e; }      /* Edit */
+.actions button:first-child:hover{ background:#029b5b; }
+
+.actions button:last-child{ background:#dc3545; }       /* Delete */
+.actions button:last-child:hover{ background:#a71d2a; }
+
+.actions button:active{ transform: translateY(1px); }
+
+.section-header {
+  font-size: 18px;
+  font-weight: bold;
+  color: #026613;
+  margin-top: 30px;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #eee;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-header::before {
+  content: "◆";
+  color: #b91d1d;
+  font-size: 14px;
+}
+
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 10px;
+    background: #524f4f;
+    border-bottom: 1px solid #ccc;
+  }
+  .subscription-info {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    font-size: 14px;
+  }
+  #smsBalance {
+    font-weight: bold;
+    color: #46d646;
+  }
+  .btn-sms {
+    padding: 6px 12px;
+    border: none;
+    background: #630318;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .btn-sms:hover {
+    background: #910428;
+  }
+
+  
+  footer {
+      background-color:#5a5759; 
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+  
+  /* MOBILE RESPONSIVE */
+  @media(max-width:650px){
+    main{grid-template-columns:1fr}
+    header{flex-direction:column;align-items:flex-start}
+    header .controls{width:80%;justify-content:flex-start;gap:4px;flex-wrap:wrap}
+    .card{padding:8px; min-width:265px x 650px}
+    .students-table{font-size:13px}
+    .students-table th,.students-table td{padding:6px}
+  }
+</style>
+
+</head>
+<body>
+<header>
+  <h1 id="schoolTitle">School Dashboard</h1>
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Search students..." style="padding:5px;width:200px;">
+    <button onclick="exportTableToCSV('students.csv')">Export CSV</button>
+    <select id="classFilter"><option value="">All classes</option></select>
+    <div class="muted" id="schoolInfo"></div>
+    
+  </div>
+</header>
+
+<main>
+  <!-- Left column -->
+  <section class="card">
+    <div class="topline">
+      <h2>Add Student</h2>
+      <span class="muted small" id="studentCount"></span>
+    </div>
+    <form id="addStudentForm">
+      <label for="s_name">Full name</label>
+      <input id="s_name" name="name" required placeholder="e.g. Ada Jimoh">
+      <label for="s_gender">Gender</label>
+      <select id="s_gender" name="gender">
+        <option value="M">M</option>
+        <option value="F">F</option>
+        <option value="Other">Other</option>
+      </select>
+      <label for="s_class">Class</label>
+      <input id="s_class" name="class" placeholder="e.g. JSS1">
+      <label for="s_dob">Date of birth</label>
+      <input id="s_dob" name="dob" type="date">
+      <label for="s_guardian">Parent / Guardian</label>
+      <input id="s_guardian" name="guardian_contact" placeholder="Name & contact">
+      <div style="margin-top:12px;display:flex;gap:8px;">
+        <button type="submit" class="ok">Add Student</button>
+        <button type="button" id="refreshBtn" class="small" style="background:#eee;border-radius:6px;padding:8px;border:1px solid #ddd;cursor:pointer">Refresh</button>
+      </div>
+    </form>
+    <hr style="margin:12px 0">
+    <h2 class="small">School Actions</h2>
+
+    <div class="controls">
+    <!-- Subscription info -->
+    <span id="subscriptionInfo" class="muted small"></span>
+   
+  <br><br>
+    <p class="muted small">Cick the pay now button to top up your subscription</p>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      
+      <button class="primary" id="subscribeBtn" onclick="window.location.href='payment.html'" >Pay Now</button>
+    </div>
+  <br>
+
+  <div class="upload-section">
+  <h3>Upload Students</h3>
+  <form id="uploadForm" enctype="multipart/form-data">
+    <input type="file" id="studentFile" name="studentFile" accept=".csv,.xlsx" required>
+    <button type="submit">Upload</button>
+  </form>
+  <div id="uploadStatus"></div>
+</div>
+
+<div style="margin-top:20px;">
+  <h3 class="section-header">Set School Fees</h3>
+  <form id="setFeeForm">
+    <label>Year</label>
+    <input type="number" id="feeYear" required>
+    <label>Term</label>
+    <select id="feeTerm" required>
+      <option>First</option>
+      <option>Second</option>
+      <option>Third</option>
+    </select>
+    <label>Amount</label>
+    <input type="number" id="feeAmount" step="0.01" required>
+    <button type="submit" class="primary">Save Fee</button>
+  </form>
+  <div id="feeStatus" class="small muted"></div>
+  <p id="currentFeeDisplay" class="muted small"></p> 
+</div>
+
+
+<div style="margin-top:20px;">
+  <h3 class="section-header">Record Student Payment</h3>
+  <form id="recordPaymentForm">
+    <label>Student Full Name</label>
+    <input type="text" id="rpStudentName" required placeholder="e.g. Ada Jimoh">
+
+    <label>Year</label>
+    <input type="number" id="rpYear" required>
+
+    <label>Term</label>
+    <select id="rpTerm" required>
+      <option>First</option>
+      <option>Second</option>
+      <option>Third</option>
+    </select>
+
+    <label>Amount Paid</label>
+    <input type="number" id="rpAmount" step="0.01" required>
+
+    <button type="submit" class="primary">Save Payment</button>
+  </form>
+  <div id="rpStatus" class="small muted"></div>
+</div>
+
+<div style="margin-top:30px;">
+  <h3>Payments</h3>
+  <button class="primary" onclick="window.location.href='fees-payments.html'">
+    View All Payments
+  </button>
+</div>
+
+
+<br><br>
+<!-- CONTACTS UI -->
+<div style="margin-top:12px;">
+  <h3 style="margin:6px 0">Contacts</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button id="contactsBtn" class="primary">Load Contacts</button>
+    <button id="copyContactsBtn" class="small" style="background:#eee">Copy All</button>
+    <a id="downloadContactsLink" class="small" style="background:#eee;padding:6px 8px;border-radius:6px;text-decoration:none;color:#111">Download CSV</a>
+    <button id="waPreviewBtn" class="small" style="background:#eee">WhatsApp Preview</button>
+  </div>
+  <div id="contactsArea" style="margin-top:8px; max-height:160px; overflow:auto; border:1px solid #f0f0f0; padding:8px; background:#fff;"></div>
+</div>
+
+<br><br>
+<!-- Header Section -->
+<header class="dashboard-header">
+  <h1 id="schoolNameHeader">School Dashboard</h1>
+  
+  <div class="subscription-info">
+    <span id="subscriptionStatus">Loading subscription...</span>
+    <span id="smsBalance">SMS Balance: —</span>
+    <button onclick="buySmsUnits()" class="btn-sms">Buy SMS Units</button>
+  </div>
+</header>
+
+
+<div>
+  <h3>Bulk Messaging</h3>
+  <textarea id="smsMessage" placeholder="Type SMS message..." rows="3" style="width:100%"></textarea>
+  <button id="sendSmsBtn">Send SMS to All Parents</button>
+  <div id="smsStatus" style="margin-top:6px;font-size:12px;color:#555;"></div>
+</div>
+
+<br><br>
+    <p class="muted small">Click the logout button to sign out.</p>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="primary" id="logoutBtn">Logout</button>
+    </div>
+  </section>
+
+
+  <!-- Right column -->
+  <section class="card">
+    <h2>Students</h2>
+    <div class="table-wrap">
+      <table id="studentsTable" aria-live="polite" class="students-table">
+        <thead>
+          <tr>
+            <th>S/N</th>
+            <th>Name</th>
+            <th>Gender</th>
+            <th>Class</th>
+            <th>DOB</th>
+            <th>Guardian</th>
+            <th class="small">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTbody">
+          <tr><td colspan="7" class="muted">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+<footer style="text-align:center; margin-top:40px; font-size:14px; color:#dddada;">
+    &copy; 2025 Clairdot. All rights reserved.</a>
+  <a href="terms-and-conditions.html">Terms & Conditions</a> | 
+  <a href="privacy-policy.html">Privacy Policy</a>
+</footer>
+
+</main>
+<script>
+const API_BASE = 'http://localhost:5500';
+const schoolId = localStorage.getItem('schoolId');
+const schoolName = localStorage.getItem('schoolName') || '';
+const titleEl = document.getElementById('schoolTitle');
+const infoEl = document.getElementById('schoolInfo');
+
+
+if (!schoolId) {
+  alert('No school logged in. Please login first.');
+  window.location.href = '/school-login.html';
+} else {
+  titleEl.textContent = `${schoolName} Dashboard`;
+  infoEl.textContent = `ID: ${schoolId}`;
+}
+
+const addForm = document.getElementById('addStudentForm');
+const studentsTbody = document.getElementById('studentsTbody');
+const studentCount = document.getElementById('studentCount');
+const logoutBtn = document.getElementById('logoutBtn');
+const refreshBtn = document.getElementById('refreshBtn');
+const classFilter = document.getElementById('classFilter');
+
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function loadClasses(){
+  try {
+    const res = await fetch(`${API_BASE}/classes?schoolId=${schoolId}`);
+    const classes = await res.json();
+    classFilter.innerHTML = '<option value="">All classes</option>';
+    classes.forEach(c=>{
+      const opt=document.createElement('option');
+      opt.value=c; opt.textContent=c;
+      classFilter.appendChild(opt);
+    });
+  } catch(err){ console.error("Error loading classes:",err); }
+}
+
+async function loadStudents(className=''){
+  studentsTbody.innerHTML = '<tr><td colspan="7" class="muted">Loading...</td></tr>';
+  try {
+    let url = `${API_BASE}/students?schoolId=${encodeURIComponent(schoolId)}`;
+    if(className) url+=`&class=${encodeURIComponent(className)}`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('Failed fetch');
+    const students = await res.json();
+    if(!Array.isArray(students)||students.length===0){
+      studentsTbody.innerHTML='<tr><td colspan="7" class="muted">No students found</td></tr>';
+      studentCount.textContent='0 students';
+      return;
+    }
+    studentCount.textContent=`${students.length} students`;
+    studentsTbody.innerHTML='';
+    students.forEach((s,idx)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td>${idx+1}</td>
+        <td>${escapeHtml(s.name)}</td>
+        <td>${escapeHtml(s.gender||'')}</td>
+        <td>${escapeHtml(s.class||'')}</td>
+        <td>${s.dob?new Date(s.dob).toLocaleDateString():''}</td>
+        <td>${escapeHtml(s.guardian_contact||'')}</td>
+        <td class="actions">
+          <button onclick="window.location.href='student-profile.html?id=${s.id}'">Edit</button>
+          <button onclick="deleteStudent(${s.id})">Delete</button>
+        </td>`;
+      studentsTbody.appendChild(tr);
+    });
+  } catch(err){
+    console.error(err);
+    studentsTbody.innerHTML='<tr><td colspan="7" class="muted">Error loading students</td></tr>';
+  }
+}
+
+addForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const body={ school_id:parseInt(schoolId,10),
+    name:document.getElementById('s_name').value.trim(),
+    gender:document.getElementById('s_gender').value,
+    class:document.getElementById('s_class').value.trim(),
+    dob:document.getElementById('s_dob').value||null,
+    guardian_contact:document.getElementById('s_guardian').value.trim()||null
+  };
+  if(!body.name){alert('Name required');return;}
+  try{
+    const res=await fetch(`${API_BASE}/students`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!res.ok) throw new Error('Add failed');
+    alert('Student added');
+    addForm.reset();
+    loadStudents(classFilter.value);
+    loadClasses();
+  }catch(err){console.error(err);alert('Failed to add student');}
+});
+
+async function deleteStudent(id){
+  if(!confirm('Delete this student?')) return;
+  try{
+    const res=await fetch(`${API_BASE}/students/${id}`,{method:'DELETE'});
+    if(!res.ok) throw new Error('Delete failed');
+    alert('Deleted');
+    loadStudents(classFilter.value);
+    loadClasses();
+  }catch(err){console.error(err);alert('Failed delete');}
+}
+window.deleteStudent=deleteStudent;
+
+classFilter.addEventListener('change',()=>loadStudents(classFilter.value));
+
+document.getElementById('searchInput').addEventListener('keyup',function(){
+  const search=this.value.toLowerCase();
+  document.querySelectorAll('#studentsTbody tr').forEach(row=>{
+    row.style.display=row.innerText.toLowerCase().includes(search)?'':'none';
+  });
+});
+
+function exportTableToCSV(filename){
+  const rows=document.querySelectorAll("#studentsTable tr");
+  let csv=[];
+  rows.forEach(r=>{
+    const cols=r.querySelectorAll("td,th");
+    let rowData=[];
+    cols.forEach(c=>rowData.push('"'+c.innerText.replace(/"/g,'""')+'"'));
+    csv.push(rowData.join(","));
+  });
+  const blob=new Blob([csv.join("\n")],{type:"text/csv"});
+  const link=document.createElement("a");
+  link.download=filename;
+  link.href=URL.createObjectURL(blob);
+  link.click();
+}
+
+function daysLeft(endDateStr) {
+  if (!endDateStr) return null;
+  const today = new Date();
+  const end = new Date(endDateStr);
+  return Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+}
+
+async function loadSubscription() {
+  try {
+    const res = await fetch(`${API_BASE}/schools/${schoolId}/subscription`);
+    if (!res.ok) throw new Error('Failed to fetch subscription');
+    const sub = await res.json();
+
+    const subInfo = document.getElementById('subscriptionInfo');
+
+    if (!sub || !sub.subscription_end) {
+      subInfo.textContent = "No active subscription";
+      return;
+    }
+
+    const left = daysLeft(sub.subscription_end);
+    if (left >= 0) {
+      subInfo.textContent = `Subscription active — ${left} day${left===1?'':'s'} left (ends ${new Date(sub.subscription_end).toLocaleDateString()})`;
+    } else {
+      subInfo.textContent = `Subscription expired on ${new Date(sub.subscription_end).toLocaleDateString()}`;
+    }
+  } catch (err) {
+    console.error("Subscription fetch error:", err);
+    document.getElementById('subscriptionInfo').textContent = "Error loading subscription info";
+  }
+}
+
+document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const fileInput = document.getElementById('studentFile');
+  if (!fileInput.files.length) {
+    alert("Please select a file first!");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('studentFile', fileInput.files[0]);
+  formData.append('schoolId', schoolId);
+
+  try {
+    const res = await fetch(`${API_BASE}/students/upload`, {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    if (res.ok) {
+      document.getElementById('uploadStatus').textContent = "Upload successful!";
+      alert(`${data.inserted} students added successfully`);
+      location.reload(); // refresh dashboard table
+    } else {
+      throw new Error(data.message || "Upload failed");
+    }
+  } catch (err) {
+    document.getElementById('uploadStatus').textContent = "Error uploading file";
+    console.error("Upload error:", err);
+  }
+});
+
+
+async function fetchContacts(asCsv=false) {
+  if (!schoolId) { alert('No school selected'); return; }
+  const url = `/schools/${encodeURIComponent(schoolId)}/contacts` + (asCsv ? '?format=csv' : '');
+  const res = await fetch(url);
+  if (!res.ok) {
+    const txt = await res.text().catch(()=>null);
+    throw new Error(txt || `Failed (${res.status})`);
+  }
+  if (asCsv) {
+    // download
+    const blob = await res.blob();
+    const urlBlob = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = urlBlob;
+    a.download = `school_${schoolId}_contacts.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(urlBlob);
+    return;
+  }
+
+  const data = await res.json();
+  return data.numbers || [];
+}
+
+function renderContacts(numbers) {
+  const area = document.getElementById('contactsArea');
+  if (!numbers || numbers.length === 0) {
+    area.innerHTML = '<div class="muted">No contact numbers found.</div>';
+    return;
+  }
+  area.innerHTML = '<ol>' + numbers.map(n => `<li>${n}</li>`).join('') + '</ol>';
+}
+
+// copy to clipboard
+async function copyContacts(numbers) {
+  const text = (numbers || []).join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    alert('Copied ' + (numbers.length||0) + ' numbers to clipboard');
+  } catch (err) {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    alert('Copied to clipboard (fallback)');
+  }
+}
+
+// WhatsApp preview — opens a new window with WA prefilled text (note: can't bulk-send)
+function whatsappPreview(numbers) {
+  if (!numbers || numbers.length === 0) { alert('No numbers'); return; }
+  const msg = encodeURIComponent('Hello from your school admin.');
+  // Show a short preview list (not sending)
+  const preview = numbers.slice(0, 50).join('\n'); // limit
+  if (!confirm(`This will open up to ${Math.min(numbers.length, 10)} WhatsApp windows (preview). Continue?`)) return;
+  // Be cautious: opening many tabs is not nice. We'll open up to 10 preview windows.
+  const limit = Math.min(numbers.length, 10);
+  for (let i=0;i<limit;i++){
+    const num = numbers[i].replace(/[^\d+]/g,''); // trimmed
+    // whatsapp web expects number in international format without plus sign. If number starts with +, remove plus.
+    const n = num.startsWith('+') ? num.slice(1) : num;
+    const waUrl = `https://wa.me/${n}?text=${msg}`;
+    window.open(waUrl, '_blank');
+  }
+}
+
+// wire up buttons
+document.getElementById('contactsBtn').addEventListener('click', async () => {
+  try {
+    const nums = await fetchContacts(false);
+    renderContacts(nums);
+    // update download link href to CSV
+    const dl = document.getElementById('downloadContactsLink');
+    dl.href = `/schools/${encodeURIComponent(schoolId)}/contacts?format=csv`;
+  } catch (err) {
+    console.error('Contacts fetch error:', err);
+    alert('Failed to load contacts');
+  }
+});
+document.getElementById('copyContactsBtn').addEventListener('click', async () => {
+  try {
+    const nums = await fetchContacts(false);
+    await copyContacts(nums);
+  } catch (err) {
+    console.error(err);
+    alert('Could not copy');
+  }
+});
+document.getElementById('downloadContactsLink').addEventListener('click', (e) => {
+  // link already set by contactsBtn; if not set, set it then let default anchor work
+  if (!e.currentTarget.href || e.currentTarget.href.endsWith('#')) {
+    e.preventDefault();
+    fetchContacts(true).catch(err => { console.error(err); alert('Download failed'); });
+  }
+});
+document.getElementById('waPreviewBtn').addEventListener('click', async () => {
+  try {
+    const nums = await fetchContacts(false);
+    whatsappPreview(nums);
+  } catch (err) {
+    console.error(err);
+    alert('Failed to prepare WhatsApp preview');
+  }
+});
+
+
+document.getElementById('sendSmsBtn').addEventListener('click', async () => {
+  const msg = document.getElementById('smsMessage').value.trim();
+  if (!msg) return alert('Enter a message');
+
+  try {
+    // 1) fetch all contacts
+    const res = await fetch(`/schools/${schoolId}/contacts`);
+    const data = await res.json();
+    const nums = data.numbers || [];
+    if (nums.length === 0) return alert('No numbers found');
+
+    // 2) send to backend for Termii bulk
+    const r2 = await fetch(`/admin/schools/${schoolId}/send-sms`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, numbers: nums })
+    });
+    const result = await r2.json();
+    if (!r2.ok) throw new Error(result.error || 'Send failed');
+
+    document.getElementById('smsStatus').textContent = `✅ Sent to ${result.sent} numbers`;
+  } catch (err) {
+    console.error('SMS error', err);
+    document.getElementById('smsStatus').textContent = '❌ Failed to send SMS';
+  }
+});
+
+// Load subscription & SMS balance
+async function loadHeaderInfo() {
+  try {
+    // Subscription
+    const subRes = await fetch(`${API_BASE}/schools/${schoolId}/subscription`);
+    const subData = await subRes.json();
+    document.getElementById('subscriptionStatus').textContent = 
+      `Subscription: ${subData.status || 'UNKNOWN'} (expires: ${subData.expiry_date || '—'})`;
+
+    // SMS balance
+    const smsRes = await fetch(`${API_BASE}/schools/${schoolId}/sms-balance`);
+    const smsData = await smsRes.json();
+    document.getElementById('smsBalance').textContent =
+      `SMS Balance: ${smsData.balance || 0} units`;
+
+  } catch (err) {
+    console.error("Header info fetch error:", err);
+    document.getElementById('subscriptionStatus').textContent = 'Error loading info';
+    document.getElementById('smsBalance').textContent = 'SMS Balance: —';
+  }
+}
+
+// Trigger Paystack payment for SMS units
+function buySmsUnits() {
+  // Redirect to payment page with "sms" type
+  window.location.href = `payment.html?schoolId=${schoolId}&type=sms`;
+}
+
+document.getElementById('setFeeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const year = document.getElementById('feeYear').value;
+  const term = document.getElementById('feeTerm').value;
+  const amount = document.getElementById('feeAmount').value;
+
+  try {
+    const res = await fetch(`${API_BASE}/schools/${schoolId}/set-fee`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ year, term, amount })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    document.getElementById('feeStatus').textContent = "✅ Fee saved!";
+    loadCurrentFee(); // ✅ Refresh display
+  } catch (err) {
+    document.getElementById('feeStatus').textContent = "❌ Failed to save fee";
+    console.error(err);
+  }
+});
+
+
+document.getElementById('recordPaymentForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const student_name = document.getElementById('rpStudentName').value.trim();
+  const year = document.getElementById('rpYear').value;
+  const term = document.getElementById('rpTerm').value;
+  const amount_paid = document.getElementById('rpAmount').value;
+
+  try {
+    const res = await fetch(`${API_BASE}/schools/${schoolId}/student-payments`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ student_name, year, term, amount_paid })
+    });
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error || 'Failed');
+
+    document.getElementById('rpStatus').textContent = "✅ Payment recorded!";
+    document.getElementById('recordPaymentForm').reset();
+
+  } catch (err) {
+    document.getElementById('rpStatus').textContent = "❌ Failed to record payment";
+    console.error(err);
+  }
+});
+
+async function loadCurrentFee() {
+  try {
+    const res = await fetch(`${API_BASE}/schools/${schoolId}/current-fee`);
+    const data = await res.json();
+    if (data && data.amount) {
+      document.getElementById('currentFeeDisplay').textContent = 
+        `Current Fee: ₦${Number(data.amount).toLocaleString()} (${data.term} Term, ${data.year})`;
+    } else {
+      document.getElementById('currentFeeDisplay').textContent = "No fee set yet.";
+    }
+  } catch (err) {
+    console.error("Error loading fee:", err);
+    document.getElementById('currentFeeDisplay').textContent = "Error loading fee.";
+  }
+}
+
+async function loadPaymentsList() {
+  const tbody = document.getElementById('paymentsTbody');
+  if (!tbody) return; // not on this page anymore
+  try {
+    const res = await fetch(`${API_BASE}/schools/${schoolId}/payments`);
+    const rows = await res.json();
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="muted">No payments recorded yet</td></tr>';
+      return;
+    }
+    let html = '';
+    rows.forEach(r => {
+      html += `
+        <tr>
+          <td>${r.student_name}</td>
+          <td>${r.year}</td>
+          <td>${r.term}</td>
+          <td>₦${Number(r.amount_paid).toLocaleString()}</td>
+          <td>${new Date(r.payment_date).toLocaleString()}</td>
+        </tr>
+      `;
+    });
+    tbody.innerHTML = html;
+  } catch (err) {
+    console.error("Error loading payments:", err);
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="muted">Error loading payments</td></tr>';
+  }
+}
+
+
+logoutBtn.addEventListener('click',()=>{
+  localStorage.removeItem('schoolId');
+  localStorage.removeItem('schoolName');
+  window.location.href='/school-login.html';
+});
+
+document.getElementById('rpStatus').textContent = "✅ Payment recorded!";
+document.getElementById('recordPaymentForm').reset();
+
+refreshBtn.addEventListener('click',()=>loadStudents(classFilter.value));
+
+loadCurrentFee();
+loadClasses();
+loadStudents();
+loadSubscription();
+
+</script>
+</body>
+</html>

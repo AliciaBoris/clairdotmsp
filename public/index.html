@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Clairdot multi school portal</title>
+  <style>
+    :root {
+      --primary-fuchsia: #800040;
+      --accent-green: #009600;
+      --light-grey: #f7f9fc;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--light-grey);
+      color:rgb(17, 16, 16);
+      font-size:large;
+    }
+
+    header {
+      background-color:var(--light-grey); 
+      padding: 1rem;
+      color:rgb(17, 16, 16); 
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.0rem;
+      margin-bottom: 0.5rem;
+    } 
+    .logo {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-right: 15px;
+  }
+    .header-text p {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+    nav {
+      background-color: var(--primary-fuchsia);
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav ul li:hover {
+  color: #05a046;
+}
+
+    .login-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin: 2rem 0;
+      flex-wrap: wrap;
+    }
+
+      .login-buttons a {
+      padding: 1rem 2rem;
+      font-size: 1.2rem;
+      background-color:#f2f5f3;
+      border: 1px solid rgb(0, 31, 10);
+      color:rgb(11, 48, 23);
+      text-decoration: none;
+       font-weight: 500;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+
+    .login-buttons a:hover {
+      background-color: #00812b;
+      color: rgb(240, 243, 241);
+      border: 1px solid rgb(1, 43, 15);
+    }
+
+    .hero-image {
+      width: 100%;
+      height: 500px;
+      background: url('schoolgirl.png') center/cover no-repeat;
+      margin-bottom: 1rem;
+    }
+
+
+    section {
+      padding: 2rem 10%;
+      background: white;
+      
+    }
+
+    section h2 {
+      color: var(--primary-fuscia);
+      margin-bottom: 1rem;
+    }
+
+    section ul {
+      margin-left: 1.5rem;
+    }
+#features-section {
+  padding: 60px 40px;
+  text-align: justify;
+}
+
+.features-header h2 {
+  font-size: 2.0rem;
+  margin-bottom: 10px;
+  color: #000913;
+  text-align: center;
+}
+
+.features-header p {
+  font-size: 1.1rem;
+  color: #202020;
+  max-width: 1000px;
+  margin: 0 auto 40px auto;
+  line-height: 1.6;
+}
+
+
+.features-section p {
+      color: var(--primary-fuscia);
+      margin-bottom: 1rem;
+      justify-content: center;
+    }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.feature-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  padding: 15px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+.feature-card:hover {
+  transform: translateY(-5px);
+}
+.feature-card img {
+  width: 100%;
+  border-radius: 8px;
+}
+.feature-card h3 {
+  margin-top: 10px;
+  font-size: 16px;
+}
+
+/* Modal styles */
+.modal {
+  display: none; /* hidden by default */
+  position: fixed;
+  z-index: 1000;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+}
+.modal-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  max-width: 500px;
+  text-align: left;
+  animation: fadeIn 0.3s ease;
+}
+.close {
+  float: right;
+  font-size: 24px;
+  cursor: pointer;
+  color: #333;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+.features-grid img {
+  width: 80%;
+  height: 80%;
+  object-fit: cover;
+  border-radius: 5px;   /* rounded corners */
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease;
+}
+
+.features-grid img:hover {
+  transform: scale(1.05);
+}
+
+    .steps-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.step-card {
+  background-color: #f2f5f3;
+  border: 1px solid #011b03;
+  color:#00040a;
+  border-radius: 12px;
+  padding: 1.5rem;
+  width: calc(50% - 1rem);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  transform: rotateY(90deg);
+  opacity: 0;
+  animation: rollIn 0.8s forwards;
+}
+
+.step-card:hover {
+  background-color: #108a39;
+  border: 1px solid rgb(10, 94, 38);
+  color:#f8f9fc;
+  border-radius: 12px;
+  padding: 1.5rem;
+  width: calc(50% - 1rem);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  transform: rotateY(90deg);
+  opacity: 0;
+  animation: rollIn 0.8s forwards;
+}
+
+.step-card:nth-child(1) { animation-delay: 0.3s; }
+.step-card:nth-child(2) { animation-delay: 0.6s; }
+.step-card:nth-child(3) { animation-delay: 0.9s; }
+.step-card:nth-child(4) { animation-delay: 1.2s; }
+
+@keyframes rollIn {
+  0% {
+    transform: rotateY(90deg);
+    opacity: 0;
+  }
+  100% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .step-card {
+    width: 80%;
+  }
+}
+
+
+    footer {
+      background-color:#b3abaf; 
+      color: rgb(66, 65, 65);
+      text-align: center;
+      padding: 1rem;
+    }
+
+    #testimonials {
+  padding: 3rem 10%;
+  background: #f7f9fc;
+  text-align: center;
+}
+
+#testimonials h2 {
+  color: #026e02;
+  margin-bottom: 2rem;
+}
+
+.testimonial-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: contain;
+}
+
+.testimonial-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+  width: 300px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(30px) scale(0.9);
+  animation: fadeInUp 0.8s forwards;
+  justify-content: contain;
+}
+
+.testimonial-card img {
+  width: 80px;       
+  height: 80px;  
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 1rem;
+  
+}
+
+.testimonial-card h3 {
+  margin: 0.5rem 0;
+  color: #025826;
+}
+
+.testimonial-card p {
+  font-style: italic;
+  color: #555;
+}
+
+.testimonial-card:nth-child(1) { animation-delay: 0.2s; }
+.testimonial-card:nth-child(2) { animation-delay: 0.4s; }
+.testimonial-card:nth-child(3) { animation-delay: 0.6s; }
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 768px) {
+  .testimonial-container {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+    @media (max-width: 600px) {
+      nav {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .login-buttons {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+
+    <div class="header-container">
+    <!-- Logo placeholder -->
+    <img src="pictures/main-clairdot-logo.jpg" alt="Logo" class="logo">
+
+    <h1>Clairdot Multi School Portal</h1>
+    <p>Simple. Affordable. Effective school data management.</p>
+  </header>
+
+  <nav>
+    <a href="#about">About</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#features-section">Features</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <div class="hero-image"></div>
+
+  <div class="login-buttons">
+    <a href="school-login.html">School Admin Login</a>
+    <a href="student-login.html">Student Login</a>
+  </div>
+
+  <section id="about">
+    <h2>About</h2>
+    <p>Clairdot is a powerful, easy-to-use platform for schools to manage student records, track payments, and streamline administration all from a single dashboard. Designed for affordability and ease, it enables multiple schools to operate under one system while maintaining full data isolation.</p>
+  <a href="addschools.html">Click here to Add School</a>
+  </section>
+
+  <section id="how-it-works">
+  <h2>How It Works</h2>
+  <div class="steps-container">
+    <div class="step-card" onclick="location.href='addschools.html'" style="cursor:pointer;">
+  1. Schools register and receive a unique portal
+</div>
+
+    <div class="step-card">2. Admins log in to add student and fee records</div>
+    <div class="step-card">3. Teachers log in to update results, attendance</div>
+    <div class="step-card">4. Management tracks data live across devices</div>
+  </div>
+</section>
+
+<section id="features-section">
+  <div class="features-header">
+    <h2>Features</h2>
+    <p>
+      Clairdot School records management Portal boasts of unique and effective features that enable users to perform simple data management tasks seamlessly. These features include: Robust data 
+      management, login features for school administrators, student dashboards to enable students and parents view their information on the school portal, notification calenders to save information 
+      about school events which can be viewed on student dashboards, upload and download of students' results, unified fee tracking system to enable management keep track of fee payment and all these are at
+      affordable costs. 
+    </p>
+  </div>
+ 
+
+<section id="features-section">
+  <div class="features-grid">
+
+    <!-- Feature 1 -->
+    <div class="feature-card" data-modal="modal1">
+      <img src="pictures/data1.png" alt="Robust Data Management">
+      <h3>Robust Data Management</h3>
+    </div>
+
+    <!-- Feature 2 -->
+    <div class="feature-card" data-modal="modal2">
+      <img src="pictures/data2.png" alt="Admin Login">
+      <h3>School Administrator Login</h3>
+    </div>
+
+    <!-- Feature 3 -->
+    <div class="feature-card" data-modal="modal3">
+      <img src="pictures/data3.png" alt="Student Dashboard">
+      <h3>Student Dashboard</h3>
+    </div>
+
+    <!-- Feature 4 -->
+    <div class="feature-card" data-modal="modal4">
+      <img src="pictures/data4.png" alt="Events Calendar">
+      <h3>Calendar for Events</h3>
+    </div>
+
+    <!-- Feature 5 -->
+    <div class="feature-card" data-modal="modal5">
+      <img src="pictures/data5.png" alt="Results Upload">
+      <h3>Upload of Results</h3>
+    </div>
+
+    <!-- Feature 6 -->
+    <div class="feature-card" data-modal="modal6">
+      <img src="pictures/data6.png" alt="Affordable Subscription">
+      <h3>Affordable Subscription</h3>
+    </div>
+
+    <!-- Feature 7 -->
+    <div class="feature-card" data-modal="modal7">
+      <img src="pictures/data7.png" alt="Unified payment system">
+      <h3>Unified Payment System</h3>
+    </div>
+  </div>
+</section>
+
+<!-- Modals -->
+<div id="modal1" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h2>Robust Data Management</h2>
+    <p>
+      The platform ensures all school records including; student details, staff 
+      profiles, attendance, results, and financial records are stored securely 
+      and organized efficiently. With advanced database integration, schools 
+      can easily manage, update, and retrieve information whenever needed, 
+      reducing errors and improving accountability.
+    </p>
+  </div>
+</div>
+
+
+<div id="modal2" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h2>School Administrator Login</h2>
+    <p>
+      A secure administrator login gives school officials exclusive access to 
+      management tools. Admins can monitor student records, manage staff, update 
+      results, and control system-wide settings, ensuring only authorized 
+      personnel can perform critical tasks.
+    </p>
+  </div>
+</div>
+
+
+<div id="modal3" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h2>Student Dashboard</h2>
+    <p>
+      Each student has a personalized dashboard where they can view their courses, 
+      assignments, attendance records, and academic progress. The dashboard provides 
+      quick access to essential information, making it easier for students to stay 
+      organized and focused on their learning journey.
+    </p>
+  </div>
+</div>
+
+<div id="modal4" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h2>Calendar for Events</h2>
+    <p>
+      The built-in school calendar allows administrators to broadcast important 
+      announcements, events, and deadlines. From examinations and PTA meetings 
+      to extracurricular activities, students and staff always stay informed with 
+      timely reminders and an up-to-date schedule.
+    </p>
+  </div>
+</div>
+
+<div id="modal5" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h2>Upload of Results</h2>
+    <p>
+      Teachers and administrators can securely upload students’ results directly 
+      into the platform. Students and parents gain instant access to report cards 
+      and performance analysis, reducing paperwork and ensuring transparency 
+      in the evaluation process.
+    </p>
+  </div>
+</div>
+
+<div id="modal6" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h2>Affordable Subscription</h2>
+    <p>
+      Our platform is designed to be cost-effective, ensuring schools of all sizes 
+      can benefit from modern management tools without straining their budgets. 
+      Flexible pricing plans make it easy to adopt and scale the system according 
+      to your institution’s needs.
+    </p>
+  </div>
+
+<div id="modal7" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h2>Unified Payment System</h2>
+    <p>
+      Clairdot offers you a Unified Payment System to streamline payments and ensure 
+      ease in tracking payments of all students. Now you don't have to worry about
+      how to track payment of school fees and other charges.
+    </p>
+    </div>
+  </div>
+  
+</div>
+
+</section>
+
+<section>
+    <h2>Pricing</h2>
+    <p>Clairdot is designed to be affordable for small and medium-sized schools.</p>
+    <ul>
+      <li><strong>Starter:</strong> ₦3,000/month (up to 50 students)</li>
+      <li><strong>Standard:</strong> ₦5,000/month (up to 100 students)</li>
+      <li><strong>Regular:</strong> ₦7,500/month (up to 300 students)</li>
+      <li><strong>Advanced:</strong> ₦10,000/month (up to 500 students)</li>
+      <li><strong>Unlimited:</strong> ₦20,000/month (unlimited access)</li>
+    </ul>
+  </section>
+
+  <section id="testimonials">
+  <h2>What Our Schools Say</h2>
+  <div class="testimonial-container">
+    <div class="testimonial-card">
+      <img src="pictures/Mr. Johnson.png" alt="Mr. Johnson pic">
+  <p>“Clairdot has simplified our student record management. Now, teachers spend less time on paperwork and more time teaching!”</p>
+    <h3>Mr. Johnson</h3>
+    </div>
+
+    <div class="testimonial-card">
+      <img src="pictures/Mrs. Adewale.png" alt="Mrs. Adewale pic">
+    <p>“The fee tracking feature is a lifesaver. Parents and admin staff can now easily monitor payments without confusion.”</p>
+   <h3>Mrs. Adewale</h3>
+    </div>
+
+    <div class="testimonial-card">
+      <img src="pictures/Principal Okeke.png" alt="Principal Okeke pic">
+      <p>“Affordable, reliable, and user-friendly. Clairdot has made a big difference in the way our school operates.”</p>
+      <h3>Principal Okeke</h3>
+    </div>
+  </div>
+
+  
+</section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>For demos, support, or partnership inquiries:</p>
+    <p>Email: <a href="mailto:support@clairdot.com">support@clairdot.com</a></p>
+    <p>Phone: 0800-CLAIRDOT</p>
+  </section>
+
+  
+  <footer>
+    &copy; 2025 Clairdot. All rights reserved. <a href="admin-login.html">Clairdot Admin Login</a>
+    <br>
+    <a href="terms-and-conditions.html">Terms and Conditions |</a>
+    <a href="privacy-policy.html">Privacy Policy</a>
+  </footer>
+
+<script>
+
+  // Open modal on feature-card click
+  document.querySelectorAll('.feature-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const modalId = card.getAttribute('data-modal');
+      document.getElementById(modalId).style.display = 'flex';
+    });
+  });
+
+  // Close modal on X click
+  document.querySelectorAll('.modal .close').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.target.closest('.modal').style.display = 'none';
+    });
+  });
+
+  // Close modal if user clicks outside modal-content
+  window.addEventListener('click', (e) => {
+    if (e.target.classList.contains('modal')) {
+      e.target.style.display = 'none';
+    }
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const cards = document.querySelectorAll('.step-card');
+        cards.forEach(card => card.classList.add('visible'));
+      }
+    });
+  });
+
+  observer.observe(document.querySelector('#how-it-works'));
+</script>
+
+</body>
+</html>
